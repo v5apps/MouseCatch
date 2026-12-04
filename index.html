@@ -1,0 +1,3178 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>쥐 학살 - HARDCORE TACTICAL EDITION</title>
+<style>
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  :root {
+    --bg-void: #08090c;
+    --gunmetal-dark: #101216;
+    --gunmetal-mid: #171b21;
+    --steel-border: #2f353f;
+    --steel-highlight: #4d5666;
+    --crimson-core: #d90429;
+    --crimson-bright: #ef233c;
+    --amber-gold: #ffb703;
+    --amber-dark: #fb8500;
+    --text-primary: #f8fafc;
+    --text-muted: #94a3b8;
+  }
+
+  body {
+    font-family: 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', sans-serif;
+    background: var(--bg-void);
+    color: var(--text-primary);
+    width: 100vw;
+    height: 100dvh;
+    overflow: hidden;
+  }
+
+  #game-wrapper {
+    width: 100%;
+    height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    background: var(--gunmetal-dark);
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* ==========================================
+     전술 병사 인증 터미널 (로그인 오버레이)
+     ========================================== */
+  #login-overlay {
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(circle at 50% 30%, rgba(217, 4, 41, 0.2) 0%, rgba(8, 9, 12, 0.97) 72%),
+      repeating-linear-gradient(45deg, #0b0d11 0px, #0b0d11 6px, #101319 6px, #101319 12px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    z-index: 100;
+  }
+
+  #login-overlay.hidden {
+    display: none;
+  }
+
+  .terminal-card {
+    width: 100%;
+    max-width: 400px;
+    background: linear-gradient(180deg, #1b2028 0%, #101216 100%);
+    border: 2.5px solid var(--steel-highlight);
+    border-top: 4px solid var(--crimson-core);
+    clip-path: polygon(14px 0, calc(100% - 14px) 0, 100% 14px, 100% calc(100% - 14px), calc(100% - 14px) 100%, 14px 100%, 0 calc(100% - 14px), 0 14px);
+    padding: 22px 20px 20px;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.95), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    position: relative;
+  }
+
+  .terminal-card.shake {
+    animation: terminalShake 0.36s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+    border-color: var(--crimson-bright);
+  }
+
+  @keyframes terminalShake {
+    10%, 90% { transform: translateX(-3px); }
+    20%, 80% { transform: translateX(5px); }
+    30%, 50%, 70% { transform: translateX(-7px); }
+    40%, 60% { transform: translateX(7px); }
+  }
+
+  .terminal-header {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    margin-bottom: 16px;
+    padding-bottom: 14px;
+    border-bottom: 1.5px solid var(--steel-border);
+  }
+
+  .shield-emblem {
+    width: 54px;
+    height: 54px;
+    background: #0a0c10;
+    border: 2px solid var(--crimson-core);
+    clip-path: polygon(10px 0, calc(100% - 10px) 0, 100% 10px, 100% calc(100% - 10px), calc(100% - 10px) 100%, 10px 100%, 0 calc(100% - 10px), 0 10px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 10px;
+    box-shadow: 0 0 20px rgba(217, 4, 41, 0.5);
+  }
+
+  .shield-emblem svg {
+    width: 30px;
+    height: 30px;
+    color: var(--crimson-bright);
+  }
+
+  .terminal-sub {
+    font-size: 10.5px;
+    font-weight: 900;
+    letter-spacing: 1.8px;
+    color: var(--amber-gold);
+    margin-bottom: 3px;
+  }
+
+  .terminal-title {
+    font-size: 21px;
+    font-weight: 900;
+    color: #ffffff;
+    letter-spacing: -0.5px;
+    text-shadow: 0 2px 8px rgba(0, 0, 0, 0.95);
+  }
+
+  .terminal-desc {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-top: 4px;
+  }
+
+  .field-group {
+    margin-bottom: 13px;
+  }
+
+  .field-label {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 12px;
+    font-weight: 800;
+    color: #cbd5e1;
+    margin-bottom: 6px;
+  }
+
+  .field-label span.hint {
+    font-size: 10.5px;
+    color: var(--text-muted);
+    font-weight: 700;
+  }
+
+  .input-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+    background: #090b0e;
+    border: 1.5px solid var(--steel-border);
+    clip-path: polygon(7px 0, 100% 0, 100% calc(100% - 7px), calc(100% - 7px) 100%, 0 100%, 0 7px);
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+
+  .input-wrap:focus-within {
+    border-color: var(--amber-gold);
+    box-shadow: inset 0 0 12px rgba(255, 183, 3, 0.2);
+  }
+
+  .input-wrap svg {
+    width: 18px;
+    height: 18px;
+    color: var(--text-muted);
+    margin-left: 11px;
+    flex-shrink: 0;
+  }
+
+  .input-wrap:focus-within svg {
+    color: var(--amber-gold);
+  }
+
+  .tactical-input {
+    width: 100%;
+    background: transparent;
+    border: none;
+    outline: none;
+    color: #ffffff;
+    font-size: 15px;
+    font-weight: 800;
+    padding: 11px 12px;
+    user-select: text;
+    -webkit-user-select: text;
+  }
+
+  .tactical-input::placeholder {
+    color: #4b5563;
+    font-weight: 700;
+  }
+
+  .tactical-input.pin-field {
+    letter-spacing: 8px;
+    font-size: 18px;
+  }
+
+  #login-error {
+    min-height: 20px;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--crimson-bright);
+    margin-bottom: 10px;
+    opacity: 0;
+    transition: opacity 0.15s;
+  }
+
+  #login-error.show {
+    opacity: 1;
+  }
+
+  #login-error svg {
+    width: 15px;
+    height: 15px;
+    flex-shrink: 0;
+  }
+
+  .deploy-btn {
+    width: 100%;
+    background: linear-gradient(180deg, #ef233c 0%, #9b001c 100%);
+    border: 2px solid #ff758f;
+    clip-path: polygon(9px 0, 100% 0, 100% calc(100% - 9px), calc(100% - 9px) 100%, 0 100%, 0 9px);
+    color: #ffffff;
+    font-size: 15px;
+    font-weight: 900;
+    padding: 12px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    letter-spacing: 0.5px;
+    box-shadow: 0 4px 18px rgba(217, 4, 41, 0.55);
+    transition: transform 0.08s, filter 0.15s;
+  }
+
+  .deploy-btn svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  .deploy-btn:active {
+    transform: translateY(2px);
+    filter: brightness(1.1);
+  }
+
+  .recent-section {
+    margin-top: 15px;
+    padding-top: 12px;
+    border-top: 1px dashed var(--steel-border);
+  }
+
+  .recent-title {
+    font-size: 11px;
+    font-weight: 800;
+    color: var(--text-muted);
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .recent-title svg {
+    width: 13px;
+    height: 13px;
+    color: var(--amber-gold);
+  }
+
+  .recent-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    max-height: 76px;
+    overflow-y: auto;
+  }
+
+  .recent-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: #181d25;
+    border: 1.5px solid var(--steel-border);
+    clip-path: polygon(5px 0, 100% 0, 100% calc(100% - 5px), calc(100% - 5px) 100%, 0 100%, 0 5px);
+    color: #e2e8f0;
+    font-size: 12px;
+    font-weight: 800;
+    padding: 5px 9px;
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s;
+  }
+
+  .recent-chip:hover {
+    border-color: var(--amber-gold);
+    background: #232a36;
+    color: var(--amber-gold);
+  }
+
+  .recent-chip svg {
+    width: 13px;
+    height: 13px;
+    color: var(--amber-gold);
+  }
+
+  .no-recent {
+    font-size: 11.5px;
+    color: #5a6577;
+    font-weight: 700;
+  }
+
+  /* ==========================================
+     상단 택티컬 HUD
+     ========================================== */
+  #top-hud {
+    background:
+      linear-gradient(180deg, rgba(28, 32, 40, 0.98) 0%, rgba(16, 18, 22, 0.99) 100%),
+      repeating-linear-gradient(45deg, #12151a 0px, #12151a 4px, #171b22 4px, #171b22 8px);
+    padding: 8px 10px 7px;
+    border-bottom: 3px solid var(--crimson-core);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.88), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    z-index: 10;
+    flex-shrink: 0;
+  }
+
+  .hud-row-1 {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .hud-left {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+  }
+
+  .title-badge {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 16.5px;
+    font-weight: 900;
+    color: #ffffff;
+    letter-spacing: -0.5px;
+    text-shadow: 0 2px 0 #000000, 0 0 12px rgba(217, 4, 41, 0.75);
+    white-space: nowrap;
+  }
+
+  .title-badge svg {
+    width: 19px;
+    height: 19px;
+    color: var(--crimson-bright);
+    filter: drop-shadow(0 0 6px rgba(239, 35, 60, 0.75));
+    flex-shrink: 0;
+  }
+
+  .operator-badge {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    background: rgba(217, 4, 41, 0.22);
+    border: 1.5px solid var(--crimson-core);
+    clip-path: polygon(5px 0, 100% 0, 100% calc(100% - 5px), calc(100% - 5px) 100%, 0 100%, 0 5px);
+    padding: 3px 7px;
+    font-size: 11px;
+    font-weight: 900;
+    color: #ffe5ec;
+    max-width: 96px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .operator-badge svg {
+    width: 12px;
+    height: 12px;
+    color: var(--amber-gold);
+    flex-shrink: 0;
+  }
+
+  .hud-right {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex-shrink: 0;
+  }
+
+  .gold-box {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    background: #090b0e;
+    border: 2px solid var(--amber-gold);
+    clip-path: polygon(6px 0, calc(100% - 6px) 0, 100% 6px, 100% calc(100% - 6px), calc(100% - 6px) 100%, 6px 100%, 0 calc(100% - 6px), 0 6px);
+    padding: 3px 9px;
+    font-weight: 900;
+    font-size: 14px;
+    color: var(--amber-gold);
+    box-shadow: inset 0 0 10px rgba(255, 183, 3, 0.2);
+  }
+
+  .gold-box svg {
+    width: 15px;
+    height: 15px;
+    color: var(--amber-gold);
+    flex-shrink: 0;
+  }
+
+  .hud-controls {
+    display: flex;
+    gap: 4px;
+  }
+
+  .icon-btn {
+    background: linear-gradient(180deg, #262c36 0%, #151920 100%);
+    border: 1.5px solid var(--steel-highlight);
+    color: #e2e8f0;
+    clip-path: polygon(4px 0, 100% 0, 100% calc(100% - 4px), calc(100% - 4px) 100%, 0 100%, 0 4px);
+    width: 31px;
+    height: 31px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.08s, border-color 0.15s, color 0.15s;
+  }
+
+  .icon-btn.rank-btn {
+    border-color: var(--amber-gold);
+    color: var(--amber-gold);
+    background: linear-gradient(180deg, #332712 0%, #1a150b 100%);
+  }
+
+  .icon-btn svg {
+    width: 15px;
+    height: 15px;
+  }
+
+  .icon-btn:hover {
+    border-color: var(--crimson-bright);
+    color: #ffffff;
+  }
+
+  .icon-btn.rank-btn:hover {
+    border-color: #ffe169;
+    color: #ffe169;
+    box-shadow: 0 0 10px rgba(255, 183, 3, 0.35);
+  }
+
+  .icon-btn:active {
+    transform: scale(0.92);
+  }
+
+  /* 피의 광란 게이지 및 콤보 바 */
+  .fever-container {
+    margin-top: 6px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .fever-label {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 11px;
+    font-weight: 900;
+    color: var(--crimson-bright);
+    white-space: nowrap;
+    min-width: 74px;
+    letter-spacing: -0.3px;
+  }
+
+  .fever-label svg {
+    width: 13px;
+    height: 13px;
+    color: var(--crimson-bright);
+    flex-shrink: 0;
+  }
+
+  .fever-bar-bg {
+    flex: 1;
+    height: 11px;
+    background: #08090c;
+    border: 1.5px solid var(--steel-border);
+    transform: skewX(-14deg);
+    overflow: hidden;
+    position: relative;
+    box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.9);
+  }
+
+  #fever-bar-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #800f2f 0%, #d90429 65%, #ffb703 100%);
+    transition: width 0.1s ease-out;
+  }
+
+  #fever-bar-fill.active {
+    background: linear-gradient(90deg, #ef233c, #ffb703, #d90429, #ffb703);
+    background-size: 200% 100%;
+    animation: frenzySlide 0.65s linear infinite;
+  }
+
+  @keyframes frenzySlide {
+    0% { background-position: 0% 50%; }
+    100% { background-position: 200% 50%; }
+  }
+
+  #combo-text {
+    font-size: 11px;
+    font-weight: 900;
+    color: var(--amber-gold);
+    min-width: 58px;
+    text-align: right;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
+  }
+
+  /* 메인 전투 캔버스 영역 */
+  #canvas-container {
+    position: relative;
+    flex: 1;
+    width: 100%;
+    overflow: hidden;
+    cursor: crosshair;
+    touch-action: none;
+  }
+
+  canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  /* 피의 광란 발동 경고 배너 */
+  #fever-banner {
+    position: absolute;
+    top: 12px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: linear-gradient(135deg, #800f2f 0%, #d90429 50%, #b54700 100%);
+    color: #ffffff;
+    font-weight: 900;
+    font-size: 13px;
+    padding: 6px 18px;
+    border: 2px solid var(--amber-gold);
+    clip-path: polygon(10px 0, calc(100% - 10px) 0, 100% 50%, calc(100% - 10px) 100%, 10px 100%, 0 50%);
+    box-shadow: 0 4px 22px rgba(217, 4, 41, 0.88);
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.2s, transform 0.2s;
+    white-space: nowrap;
+    z-index: 5;
+  }
+
+  #fever-banner svg {
+    width: 15px;
+    height: 15px;
+    color: var(--amber-gold);
+    flex-shrink: 0;
+  }
+
+  #fever-banner.show {
+    opacity: 1;
+    animation: pulseBanner 0.5s infinite alternate;
+  }
+
+  @keyframes pulseBanner {
+    from { transform: translateX(-50%) scale(0.97); }
+    to { transform: translateX(-50%) scale(1.04); }
+  }
+
+  /* 하단 고양이 병영 상점 */
+  #bottom-shop {
+    background: linear-gradient(180deg, #15181e 0%, #0b0d10 100%);
+    border-top: 3px solid var(--crimson-core);
+    height: 152px;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    padding: 6px 8px;
+    z-index: 10;
+  }
+
+  .shop-grid {
+    flex: 1;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    grid-template-rows: repeat(2, 1fr);
+    gap: 6px;
+    width: 100%;
+    max-width: 1040px;
+    margin: 0 auto;
+  }
+
+  @media (min-width: 840px) {
+    #bottom-shop {
+      height: 100px;
+    }
+    .shop-grid {
+      grid-template-columns: repeat(4, 1fr);
+      grid-template-rows: 1fr;
+    }
+  }
+
+  .shop-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: linear-gradient(180deg, #1f232b 0%, #14171d 100%);
+    border: 1.5px solid var(--steel-border);
+    border-left: 3px solid var(--crimson-core);
+    clip-path: polygon(0 0, calc(100% - 7px) 0, 100% 7px, 100% 100%, 7px 100%, 0 calc(100% - 7px));
+    padding: 5px 8px;
+    gap: 6px;
+    min-width: 0;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  }
+
+  .item-icon {
+    width: 35px;
+    height: 35px;
+    background: #0a0c10;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    border: 1.5px solid var(--steel-highlight);
+    clip-path: polygon(5px 0, 100% 0, 100% calc(100% - 5px), calc(100% - 5px) 100%, 0 100%, 0 5px);
+  }
+
+  .item-icon svg {
+    width: 20px;
+    height: 20px;
+  }
+
+  .item-info {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .item-title {
+    font-size: 12.5px;
+    font-weight: 900;
+    color: #f8fafc;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .item-badge {
+    font-size: 10px;
+    font-weight: 900;
+    background: rgba(217, 4, 41, 0.25);
+    border: 1px solid rgba(239, 35, 60, 0.55);
+    color: var(--amber-gold);
+    padding: 0px 5px;
+    flex-shrink: 0;
+  }
+
+  .item-desc {
+    font-size: 10.5px;
+    color: var(--text-muted);
+    margin-top: 2px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .buy-btn {
+    background: linear-gradient(180deg, #ffb703 0%, #e85d04 100%);
+    border: 1.5px solid #ffe169;
+    clip-path: polygon(5px 0, 100% 0, 100% calc(100% - 5px), calc(100% - 5px) 100%, 0 100%, 0 5px);
+    color: #140800;
+    font-weight: 900;
+    font-size: 11px;
+    padding: 5px 8px;
+    cursor: pointer;
+    min-width: 68px;
+    text-align: center;
+    line-height: 1.15;
+    box-shadow: 0 2px 0 #7f2900;
+    transition: transform 0.08s, filter 0.15s;
+    flex-shrink: 0;
+  }
+
+  .buy-btn:active:not(:disabled) {
+    transform: translateY(2px);
+    filter: brightness(1.1);
+  }
+
+  .buy-btn:disabled {
+    background: #1a1e26;
+    border-color: #2d333e;
+    color: #556072;
+    box-shadow: none;
+    cursor: not-allowed;
+  }
+
+  /* 토스트 알림 */
+  #toast {
+    position: absolute;
+    bottom: 164px;
+    left: 50%;
+    transform: translateX(-50%) translateY(10px);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(12, 15, 20, 0.96);
+    color: var(--amber-gold);
+    border: 1.5px solid var(--amber-gold);
+    clip-path: polygon(6px 0, calc(100% - 6px) 0, 100% 6px, 100% calc(100% - 6px), calc(100% - 6px) 100%, 6px 100%, 0 calc(100% - 6px), 0 6px);
+    padding: 5px 14px;
+    font-size: 12px;
+    font-weight: 800;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s, transform 0.25s;
+    z-index: 20;
+    white-space: nowrap;
+  }
+
+  #toast svg {
+    width: 14px;
+    height: 14px;
+    color: var(--amber-gold);
+    flex-shrink: 0;
+  }
+
+  @media (min-width: 840px) {
+    #toast {
+      bottom: 112px;
+    }
+  }
+
+  #toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  /* ==========================================
+     세계 순위 (WORLD RANKING) 전술 리더보드 모달
+     ========================================== */
+  #ranking-modal {
+    position: absolute;
+    inset: 0;
+    background: rgba(6, 8, 11, 0.9);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 14px;
+    z-index: 60;
+  }
+
+  #ranking-modal.open {
+    display: flex;
+  }
+
+  .ranking-card {
+    background: linear-gradient(180deg, #1c212a 0%, #101216 100%);
+    border: 2.5px solid var(--amber-gold);
+    border-top: 4px solid var(--crimson-core);
+    clip-path: polygon(14px 0, calc(100% - 14px) 0, 100% 14px, 100% calc(100% - 14px), calc(100% - 14px) 100%, 14px 100%, 0 calc(100% - 14px), 0 14px);
+    width: 100%;
+    max-width: 460px;
+    max-height: 84dvh;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 20px 55px rgba(0, 0, 0, 0.95);
+    overflow: hidden;
+  }
+
+  .ranking-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 16px;
+    background: #0d0f13;
+    border-bottom: 2px solid var(--steel-border);
+  }
+
+  .ranking-title-wrap {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .ranking-title-wrap svg {
+    width: 22px;
+    height: 22px;
+    color: var(--amber-gold);
+    filter: drop-shadow(0 0 6px rgba(255, 183, 3, 0.5));
+  }
+
+  .ranking-title-text {
+    font-size: 16px;
+    font-weight: 900;
+    color: #ffffff;
+    letter-spacing: -0.3px;
+  }
+
+  .ranking-sub-text {
+    font-size: 10px;
+    font-weight: 800;
+    color: var(--amber-gold);
+    letter-spacing: 1px;
+  }
+
+  .close-modal-btn {
+    background: #232832;
+    border: 1.5px solid var(--steel-highlight);
+    color: #e2e8f0;
+    width: 30px;
+    height: 30px;
+    clip-path: polygon(4px 0, 100% 0, 100% calc(100% - 4px), calc(100% - 4px) 100%, 0 100%, 0 4px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+
+  .close-modal-btn:hover {
+    border-color: var(--crimson-bright);
+    color: #ffffff;
+  }
+
+  .close-modal-btn svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  .ranking-formula-bar {
+    background: rgba(217, 4, 41, 0.14);
+    border-bottom: 1px solid rgba(239, 35, 60, 0.35);
+    padding: 6px 14px;
+    font-size: 11px;
+    font-weight: 800;
+    color: #cbd5e1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+
+  .ranking-formula-bar span.highlight {
+    color: var(--amber-gold);
+  }
+
+  .ranking-list {
+    flex: 1;
+    overflow-y: auto;
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .rank-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: #161a21;
+    border: 1.5px solid var(--steel-border);
+    clip-path: polygon(6px 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%, 0 6px);
+    padding: 8px 10px;
+  }
+
+  .rank-row.is-me {
+    background: linear-gradient(90deg, rgba(217, 4, 41, 0.26) 0%, rgba(28, 33, 42, 0.95) 100%);
+    border-color: var(--crimson-bright);
+    box-shadow: inset 0 0 12px rgba(239, 35, 60, 0.25);
+  }
+
+  .rank-row.top-1 {
+    border-color: #ffb703;
+  }
+
+  .rank-row.top-2 {
+    border-color: #cbd5e1;
+  }
+
+  .rank-row.top-3 {
+    border-color: #d97706;
+  }
+
+  .rank-pos {
+    width: 34px;
+    height: 30px;
+    background: #0b0d11;
+    border: 1.5px solid var(--steel-highlight);
+    clip-path: polygon(4px 0, 100% 0, 100% calc(100% - 4px), calc(100% - 4px) 100%, 0 100%, 0 4px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12.5px;
+    font-weight: 900;
+    color: #94a3b8;
+    flex-shrink: 0;
+  }
+
+  .rank-row.top-1 .rank-pos {
+    background: rgba(255, 183, 3, 0.2);
+    border-color: #ffb703;
+    color: #ffb703;
+  }
+
+  .rank-row.top-2 .rank-pos {
+    background: rgba(203, 213, 225, 0.16);
+    border-color: #cbd5e1;
+    color: #f8fafc;
+  }
+
+  .rank-row.top-3 .rank-pos {
+    background: rgba(217, 119, 6, 0.18);
+    border-color: #d97706;
+    color: #fb923c;
+  }
+
+  .rank-info {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .rank-name-line {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 13.5px;
+    font-weight: 900;
+    color: #f8fafc;
+  }
+
+  .tag-me {
+    font-size: 10px;
+    font-weight: 900;
+    background: var(--crimson-core);
+    color: #ffffff;
+    padding: 1px 5px;
+  }
+
+  .tag-ai {
+    font-size: 10px;
+    font-weight: 800;
+    background: #252b36;
+    color: #94a3b8;
+    padding: 1px 5px;
+  }
+
+  .rank-stats-line {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 3px;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--text-muted);
+  }
+
+  .rank-stats-line span {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+  }
+
+  .rank-stats-line svg {
+    width: 11px;
+    height: 11px;
+    color: var(--amber-gold);
+  }
+
+  .rank-score-box {
+    text-align: right;
+    flex-shrink: 0;
+  }
+
+  .rank-score-val {
+    font-size: 14px;
+    font-weight: 900;
+    color: var(--amber-gold);
+  }
+
+  .rank-score-label {
+    font-size: 9.5px;
+    font-weight: 800;
+    color: var(--text-muted);
+    letter-spacing: 0.5px;
+  }
+
+  .my-rank-footer {
+    background: #0c0e12;
+    border-top: 2px solid var(--crimson-core);
+    padding: 10px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 12px;
+    font-weight: 900;
+  }
+
+  .my-rank-footer .left {
+    color: #e2e8f0;
+  }
+
+  .my-rank-footer .right {
+    color: var(--amber-gold);
+  }
+
+  /* ==========================================
+     커스텀 철제 확인 모달
+     ========================================== */
+  #reset-modal {
+    position: absolute;
+    inset: 0;
+    background: rgba(6, 8, 11, 0.88);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    z-index: 70;
+  }
+
+  #reset-modal.open {
+    display: flex;
+  }
+
+  .modal-card {
+    background: linear-gradient(180deg, #1d222b 0%, #101216 100%);
+    border: 2.5px solid var(--crimson-core);
+    clip-path: polygon(12px 0, calc(100% - 12px) 0, 100% 12px, 100% calc(100% - 12px), calc(100% - 12px) 100%, 12px 100%, 0 calc(100% - 12px), 0 12px);
+    padding: 22px 20px;
+    width: 100%;
+    max-width: 335px;
+    text-align: center;
+    box-shadow: 0 18px 45px rgba(0, 0, 0, 0.95);
+  }
+
+  .modal-title {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    font-size: 17px;
+    font-weight: 900;
+    color: var(--crimson-bright);
+    margin-bottom: 10px;
+  }
+
+  .modal-title svg {
+    width: 20px;
+    height: 20px;
+  }
+
+  .modal-body {
+    font-size: 13px;
+    color: #cbd5e1;
+    line-height: 1.55;
+    margin-bottom: 18px;
+  }
+
+  .modal-actions {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+  }
+
+  .modal-btn {
+    flex: 1;
+    padding: 10px;
+    font-weight: 900;
+    font-size: 13.5px;
+    cursor: pointer;
+    border: 1.5px solid transparent;
+    clip-path: polygon(6px 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%, 0 6px);
+  }
+
+  .modal-btn.cancel {
+    background: #252b35;
+    color: #e2e8f0;
+    border-color: #4b5565;
+  }
+
+  .modal-btn.confirm {
+    background: var(--crimson-core);
+    color: #ffffff;
+    border-color: #ff758f;
+  }
+</style>
+</head>
+<body>
+
+<div id="game-wrapper">
+  <!-- 전술 병사 인증 터미널 (로그인 오버레이) -->
+  <div id="login-overlay">
+    <div id="terminal-card" class="terminal-card">
+      <div class="terminal-header">
+        <div class="shield-emblem">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square">
+            <path d="M12 2L4 5.5v6c0 5.4 3.4 10.3 8 11.5 4.6-1.2 8-6.1 8-11.5v-6L12 2z"/>
+            <rect x="9" y="10.5" width="6" height="5" fill="rgba(239,35,60,0.28)"/>
+            <path d="M10 10.5V8.5a2 2 0 1 1 4 0v2"/>
+          </svg>
+        </div>
+        <div class="terminal-sub">HARDCORE OPERATOR TERMINAL</div>
+        <div class="terminal-title">전술 병사 인증</div>
+        <div class="terminal-desc">닉네임과 4자리 보안 코드로 전투 및 순위 기록을 불러옵니다</div>
+      </div>
+
+      <form id="login-form" autocomplete="off">
+        <div class="field-group">
+          <label class="field-label" for="nickname-input">
+            <span>병사 닉네임</span>
+            <span class="hint">최대 10자 / 미등록 시 신규 등록</span>
+          </label>
+          <div class="input-wrap">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <circle cx="12" cy="8" r="4"/>
+              <path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/>
+            </svg>
+            <input
+              id="nickname-input"
+              class="tactical-input"
+              type="text"
+              maxlength="10"
+              placeholder="전투 닉네임 입력"
+              required
+            />
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="pin-input">
+            <span>4자리 보안 코드 (PIN)</span>
+            <span class="hint">숫자 4자리</span>
+          </label>
+          <div class="input-wrap">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <rect x="5" y="11" width="14" height="10"/>
+              <path d="M8 11V7a4 4 0 0 1 8 0v4"/>
+              <circle cx="12" cy="16" r="1.2" fill="currentColor"/>
+            </svg>
+            <input
+              id="pin-input"
+              class="tactical-input pin-field"
+              type="password"
+              inputmode="numeric"
+              pattern="[0-9]*"
+              maxlength="4"
+              placeholder="••••"
+              required
+            />
+          </div>
+        </div>
+
+        <div id="login-error">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+            <polygon points="12,3 22,20 2,20"/>
+            <line x1="12" y1="9" x2="12" y2="14"/>
+            <circle cx="12" cy="17.5" r="0.8" fill="currentColor"/>
+          </svg>
+          <span id="login-error-text">보안 코드가 일치하지 않습니다.</span>
+        </div>
+
+        <button type="submit" class="deploy-btn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <path d="M4 4l16 16M20 4L4 20"/>
+            <path d="M3 8l5-5M16 3l5 5"/>
+          </svg>
+          <span>인증 및 작전 투입</span>
+        </button>
+      </form>
+
+      <div class="recent-section">
+        <div class="recent-title">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
+            <polygon points="12,2 15,8 22,9 17,14 18,21 12,18 6,21 7,14 2,9 9,8"/>
+          </svg>
+          <span>최근 접속 병사 (클릭 시 닉네임 자동 입력)</span>
+        </div>
+        <div id="recent-list" class="recent-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 상단 택티컬 HUD -->
+  <div id="top-hud">
+    <div class="hud-row-1">
+      <div class="hud-left">
+        <div class="title-badge">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square">
+            <path d="M4 4l16 16M20 4L4 20"/>
+            <path d="M3 8l5-5M16 3l5 5M3 16l5 5M16 21l5-5"/>
+          </svg>
+          <span>쥐 학살</span>
+        </div>
+        <div class="operator-badge" title="현재 접속 중인 병사">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+            <path d="M12 2L4 6v6c0 5.5 3.4 10.6 8 12 4.6-1.4 8-6.5 8-12V6l-8-4z"/>
+          </svg>
+          <span id="current-operator-name">미인증</span>
+        </div>
+      </div>
+
+      <div class="hud-right">
+        <div class="gold-box">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <polygon points="8,2 16,2 22,8 22,16 16,22 8,22 2,16 2,8" fill="rgba(255,183,3,0.22)"/>
+            <path d="M12 6v12M9 9.5c0-1.4 1.3-2.5 3-2.5s3 1.1 3 2.5-1.3 2.5-3 2.5-3 1.1-3 2.5 1.3 2.5 3 2.5 3-1.1 3-2.5"/>
+          </svg>
+          <span id="gold-display">0</span><span>G</span>
+        </div>
+        <div class="hud-controls">
+          <button id="ranking-btn" class="icon-btn rank-btn" title="세계 순위 (WORLD RANKING)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square">
+              <path d="M6 4h12v5a6 6 0 0 1-12 0V4z"/>
+              <path d="M6 6H3v2a3 3 0 0 0 3 3"/>
+              <path d="M18 6h3v2a3 3 0 0 1-3 3"/>
+              <line x1="12" y1="15" x2="12" y2="19"/>
+              <line x1="8" y1="20" x2="16" y2="20"/>
+            </svg>
+          </button>
+          <button id="mute-btn" class="icon-btn" title="효과음 켜기/끄기"></button>
+          <button id="reset-btn" class="icon-btn" title="현재 계정 초기화">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="square">
+              <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/>
+              <path d="M3 3v5h5"/>
+            </svg>
+          </button>
+          <button id="logout-btn" class="icon-btn" title="계정 전환 (로그아웃)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="square">
+              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+              <polyline points="16 17 21 12 16 7"/>
+              <line x1="21" y1="12" x2="9" y2="12"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="fever-container">
+      <div class="fever-label" id="fever-label">
+        <svg viewBox="0 0 24 24" fill="currentColor">
+          <path d="M13.5 2c.3 3.2-1.2 5.4-3.1 7.2-1.6 1.5-2.9 3.1-2.9 5.3 0 2.8 2.2 5 5 5s5-2.2 5-5c0-1.6-.7-3-1.8-4.1.2 1.3-.4 2.4-1.4 2.9.6-2.4-.2-5.7-.8-11.3z"/>
+        </svg>
+        <span>광란 게이지</span>
+      </div>
+      <div class="fever-bar-bg">
+        <div id="fever-bar-fill"></div>
+      </div>
+      <div id="combo-text">0 COMBO</div>
+    </div>
+  </div>
+
+  <!-- 메인 전투 캔버스 -->
+  <div id="canvas-container">
+    <div id="fever-banner">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+        <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/>
+      </svg>
+      <span>피의 광란 발동! 골드 2배 &amp; 쥐 대량 출몰!</span>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+        <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/>
+      </svg>
+    </div>
+    <canvas id="game-canvas"></canvas>
+  </div>
+
+  <div id="toast">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+      <path d="M12 2L4 6v6c0 5.5 3.4 10.6 8 12 4.6-1.4 8-6.5 8-12V6l-8-4z"/>
+      <path d="M9 12l2 2 4-4"/>
+    </svg>
+    <span id="toast-text">전투 기록이 자동 저장되었습니다.</span>
+  </div>
+
+  <!-- 하단 고양이 병영 상점 -->
+  <div id="bottom-shop">
+    <div id="shop-content" class="shop-grid"></div>
+  </div>
+
+  <!-- 세계 순위 (WORLD RANKING) 리더보드 모달 -->
+  <div id="ranking-modal">
+    <div class="ranking-card">
+      <div class="ranking-header">
+        <div class="ranking-title-wrap">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="M6 4h12v5a6 6 0 0 1-12 0V4z" fill="rgba(255,183,3,0.18)"/>
+            <path d="M6 6H3v2a3 3 0 0 0 3 3"/>
+            <path d="M18 6h3v2a3 3 0 0 1-3 3"/>
+            <line x1="12" y1="15" x2="12" y2="19"/>
+            <line x1="8" y1="20" x2="16" y2="20"/>
+          </svg>
+          <div>
+            <div class="ranking-sub-text">GLOBAL ELITE LEADERBOARD</div>
+            <div class="ranking-title-text">세계 순위 (WORLD RANKING)</div>
+          </div>
+        </div>
+        <button id="close-ranking-btn" class="close-modal-btn" title="닫기">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <line x1="6" y1="6" x2="18" y2="18"/>
+            <line x1="18" y1="6" x2="6" y2="18"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="ranking-formula-bar">
+        <span>전투력 산정: <span class="highlight">(처치×15) + (누적골드×0.5) + (고양이×250)</span></span>
+        <span>실시간 집계</span>
+      </div>
+
+      <div id="ranking-list" class="ranking-list"></div>
+
+      <div class="my-rank-footer">
+        <div class="left" id="my-rank-summary">내 순위: 집계 중</div>
+        <div class="right" id="my-score-summary">0 PTS</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 커스텀 초기화 확인 모달 -->
+  <div id="reset-modal">
+    <div class="modal-card">
+      <div class="modal-title">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+          <polygon points="12,3 22,20 2,20"/>
+          <line x1="12" y1="9" x2="12" y2="14"/>
+          <circle cx="12" cy="17.5" r="0.8" fill="currentColor"/>
+        </svg>
+        <span>계정 전투 데이터 초기화</span>
+      </div>
+      <div class="modal-body">현재 로그인된 병사 계정의 골드, 맹수 고양이 부대, 누적 처치 및 세계 순위 점수가 전부 초기화됩니다.<br>정말 초기화하겠습니까?</div>
+      <div class="modal-actions">
+        <button id="modal-cancel" class="modal-btn cancel">취소</button>
+        <button id="modal-confirm" class="modal-btn confirm">초기화 실행</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  // ==========================================
+  // 0. 인라인 SVG 아이콘 정의 (이모지 0%)
+  // ==========================================
+  const ICONS = {
+    speakerOn: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square">
+      <polygon points="4,9 8,9 13,4 13,20 8,15 4,15"/>
+      <path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/>
+    </svg>`,
+    speakerOff: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square">
+      <polygon points="4,9 8,9 13,4 13,20 8,15 4,15"/>
+      <path d="M16.5 9.5l5 5M21.5 9.5l-5 5"/>
+    </svg>`,
+    catCheese: `<svg viewBox="0 0 24 24" fill="none" stroke="#ff9f1c" stroke-width="2.2">
+      <path d="M4 18V7l4 4 4-3 4 3 4-4v11z"/>
+      <path d="M8 14l2 2M16 14l-2 2"/>
+    </svg>`,
+    catMackerel: `<svg viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2.3">
+      <path d="M13 2L4 14h7l-1 8 10-12h-7l0-8z"/>
+    </svg>`,
+    catTuxedo: `<svg viewBox="0 0 24 24" fill="none" stroke="#ef233c" stroke-width="2.3">
+      <path d="M5 4l4 16M11 3l2 18M19 4l-4 16"/>
+    </svg>`,
+    catGolden: `<svg viewBox="0 0 24 24" fill="none" stroke="#ffb703" stroke-width="2.2">
+      <polygon points="3,18 5,7 9,12 12,5 15,12 19,7 21,18"/>
+      <line x1="3" y1="21" x2="21" y2="21"/>
+    </svg>`,
+    dogTag: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+      <path d="M7 4h10l3 4v10l-3 3H7l-3-3V8l3-4z"/>
+      <circle cx="12" cy="8" r="1.2" fill="currentColor"/>
+    </svg>`,
+    killSkull: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+      <path d="M4 4l16 16M20 4L4 20"/>
+    </svg>`,
+    coinTiny: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+      <polygon points="8,2 16,2 22,8 22,16 16,22 8,22 2,16 2,8"/>
+    </svg>`
+  };
+
+  // ==========================================
+  // 1. Web Audio API 합성 사운드 시스템
+  // ==========================================
+  class SoundFX {
+    constructor() {
+      this.ctx = null;
+      this.muted = false;
+    }
+
+    init() {
+      if (!this.ctx) {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (AudioCtx) this.ctx = new AudioCtx();
+      }
+      if (this.ctx && this.ctx.state === 'suspended') {
+        this.ctx.resume();
+      }
+    }
+
+    playAuthSuccess() {
+      if (this.muted) return;
+      this.init();
+      if (!this.ctx) return;
+      const now = this.ctx.currentTime;
+      const notes = [440, 554.37, 659.25, 880];
+      notes.forEach((freq, idx) => {
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(freq, now + idx * 0.055);
+        gain.gain.setValueAtTime(0.13, now + idx * 0.055);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.055 + 0.18);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now + idx * 0.055);
+        osc.stop(now + idx * 0.055 + 0.19);
+      });
+    }
+
+    playAuthError() {
+      if (this.muted) return;
+      this.init();
+      if (!this.ctx) return;
+      const now = this.ctx.currentTime;
+      [160, 125].forEach((freq, idx) => {
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(freq, now + idx * 0.11);
+        gain.gain.setValueAtTime(0.16, now + idx * 0.11);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.11 + 0.14);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now + idx * 0.11);
+        osc.stop(now + idx * 0.11 + 0.15);
+      });
+    }
+
+    playSqueak() {
+      if (this.muted) return;
+      this.init();
+      if (!this.ctx) return;
+      const now = this.ctx.currentTime;
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(1250, now);
+      osc.frequency.exponentialRampToValueAtTime(2200, now + 0.045);
+      osc.frequency.exponentialRampToValueAtTime(1100, now + 0.11);
+
+      gain.gain.setValueAtTime(0.11, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+
+      osc.connect(gain);
+      gain.connect(this.ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.12);
+    }
+
+    playCoin() {
+      if (this.muted) return;
+      this.init();
+      if (!this.ctx) return;
+      const now = this.ctx.currentTime;
+      const freqs = [1318.5, 1760];
+      freqs.forEach((f, idx) => {
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(f, now + idx * 0.04);
+        gain.gain.setValueAtTime(0.1, now + idx * 0.04);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.04 + 0.15);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now + idx * 0.04);
+        osc.stop(now + idx * 0.04 + 0.16);
+      });
+    }
+
+    playMeow() {
+      if (this.muted) return;
+      this.init();
+      if (!this.ctx) return;
+      const now = this.ctx.currentTime;
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = 'sawtooth';
+
+      osc.frequency.setValueAtTime(360, now);
+      osc.frequency.exponentialRampToValueAtTime(720, now + 0.12);
+      osc.frequency.exponentialRampToValueAtTime(290, now + 0.42);
+
+      const filter = this.ctx.createBiquadFilter();
+      filter.type = 'bandpass';
+      filter.frequency.setValueAtTime(1050, now);
+
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.linearRampToValueAtTime(0.18, now + 0.07);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.44);
+
+      osc.connect(filter);
+      filter.connect(gain);
+      gain.connect(this.ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.45);
+    }
+
+    playHit() {
+      if (this.muted) return;
+      this.init();
+      if (!this.ctx) return;
+      const now = this.ctx.currentTime;
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = 'square';
+      osc.frequency.setValueAtTime(185, now);
+      osc.frequency.exponentialRampToValueAtTime(65, now + 0.08);
+      gain.gain.setValueAtTime(0.14, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+      osc.connect(gain);
+      gain.connect(this.ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.09);
+    }
+
+    playSpeedsterZip() {
+      if (this.muted) return;
+      this.init();
+      if (!this.ctx) return;
+      const now = this.ctx.currentTime;
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(650, now);
+      osc.frequency.exponentialRampToValueAtTime(2800, now + 0.14);
+      osc.frequency.exponentialRampToValueAtTime(1400, now + 0.22);
+
+      gain.gain.setValueAtTime(0.09, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.23);
+
+      osc.connect(gain);
+      gain.connect(this.ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.24);
+    }
+
+    playFever() {
+      if (this.muted) return;
+      this.init();
+      if (!this.ctx) return;
+      const now = this.ctx.currentTime;
+      const notes = [523.25, 659.25, 783.99, 1046.5];
+      notes.forEach((n, i) => {
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(n, now + i * 0.065);
+        gain.gain.setValueAtTime(0.12, now + i * 0.065);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.065 + 0.24);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now + i * 0.065);
+        osc.stop(now + i * 0.065 + 0.25);
+      });
+    }
+  }
+
+  const sfx = new SoundFX();
+
+  // ==========================================
+  // 2. 게임 설정 및 하드코어 성장 밸런스 정의
+  // ==========================================
+  const ACCOUNTS_STORAGE_KEY = 'rat_slaughter_hardcore_accounts_v2';
+  const MANUAL_SLASH_RADIUS = 48;
+
+  // 하드코어 성장 난이도: 초기 비용 & 가파른 기하급수적 상승폭, 긴 사냥 쿨타임
+  const CAT_TYPES = [
+    {
+      id: 'cheese',
+      name: '아기 치즈냥',
+      svgIcon: ICONS.catCheese,
+      desc: '기본 추적 포식자 (쿨타임 1.25s)',
+      baseCost: 120,
+      costMult: 1.48,
+      speed: 118,
+      cooldown: 1.25,
+      goldMult: 1.0,
+      multiCatch: 1,
+      bodyColor: '#e87d1e',
+      stripeColor: '#7a2e00',
+      earInner: '#d90429',
+      eyeColor: '#ffbe0b',
+      size: 17
+    },
+    {
+      id: 'mackerel',
+      name: '날쌘 고등어냥',
+      svgIcon: ICONS.catMackerel,
+      desc: '고속 기동 타격 (골드 1.25배)',
+      baseCost: 650,
+      costMult: 1.54,
+      speed: 230,
+      cooldown: 0.72,
+      goldMult: 1.25,
+      multiCatch: 1,
+      bodyColor: '#5c677d',
+      stripeColor: '#1b2028',
+      earInner: '#d90429',
+      eyeColor: '#38bdf8',
+      size: 18
+    },
+    {
+      id: 'tuxedo',
+      name: '듬직한 턱시도냥',
+      svgIcon: ICONS.catTuxedo,
+      desc: '중장갑 2마리 동시 포획 (1.5배)',
+      baseCost: 2800,
+      costMult: 1.62,
+      speed: 148,
+      cooldown: 1.05,
+      goldMult: 1.5,
+      multiCatch: 2,
+      bodyColor: '#181a20',
+      stripeColor: '#ffffff',
+      earInner: '#d90429',
+      eyeColor: '#ef233c',
+      size: 21
+    },
+    {
+      id: 'golden',
+      name: '전설의 황금냥',
+      svgIcon: ICONS.catGolden,
+      desc: '처치 시 골드 2.8배 약탈',
+      baseCost: 12500,
+      costMult: 1.72,
+      speed: 195,
+      cooldown: 0.8,
+      goldMult: 2.8,
+      multiCatch: 1,
+      bodyColor: '#ffb703',
+      stripeColor: '#9e2a00',
+      earInner: '#d90429',
+      eyeColor: '#ef233c',
+      size: 22
+    }
+  ];
+
+  // 세계 순위용 AI 정예 헌터 기준 데이터
+  const AI_ELITE_HUNTERS = [
+    { name: '혈검의제왕', kills: 9400, gold: 480000, cats: 52 },
+    { name: '그림자학살자', kills: 6200, gold: 295000, cats: 41 },
+    { name: '강철발톱', kills: 4150, gold: 182000, cats: 33 },
+    { name: '핏빛송곳니', kills: 2600, gold: 105000, cats: 25 },
+    { name: '야수의심장', kills: 1480, gold: 54000, cats: 18 },
+    { name: '무자비헌터', kills: 780, gold: 24500, cats: 12 },
+    { name: '밤의포식자', kills: 360, gold: 9800, cats: 7 },
+    { name: '철혈사냥꾼', kills: 120, gold: 2600, cats: 3 }
+  ];
+
+  function createDefaultState() {
+    return {
+      gold: 0,
+      totalKills: 0,
+      totalGoldEarned: 0,
+      cats: {
+        cheese: 0,
+        mackerel: 0,
+        tuxedo: 0,
+        golden: 0
+      },
+      muted: false
+    };
+  }
+
+  let currentUser = null;
+  let state = createDefaultState();
+
+  let combo = 0;
+  let comboTimer = 0;
+  let feverGauge = 0;
+  let isFever = false;
+  let feverTimeLeft = 0;
+
+  let mice = [];
+  let catEntities = [];
+  let particles = [];
+  let floatingTexts = [];
+  let slashEffects = [];
+
+  // ==========================================
+  // 3. 다중 계정 인증 및 로컬 스토리지 관리
+  // ==========================================
+  function getAllAccounts() {
+    try {
+      const raw = localStorage.getItem(ACCOUNTS_STORAGE_KEY);
+      if (!raw) return {};
+      const parsed = JSON.parse(raw);
+      return (parsed && typeof parsed === 'object') ? parsed : {};
+    } catch (e) {
+      return {};
+    }
+  }
+
+  function saveAllAccounts(accounts) {
+    try {
+      localStorage.setItem(ACCOUNTS_STORAGE_KEY, JSON.stringify(accounts));
+    } catch (e) {}
+  }
+
+  function saveCurrentAccount(showMsg = false) {
+    if (!currentUser) return;
+    const accounts = getAllAccounts();
+    if (!accounts[currentUser]) return;
+    accounts[currentUser].state = {
+      gold: Math.floor(state.gold),
+      totalKills: Math.floor(state.totalKills),
+      totalGoldEarned: Math.floor(state.totalGoldEarned),
+      cats: { ...state.cats },
+      muted: Boolean(state.muted)
+    };
+    accounts[currentUser].lastLogin = Date.now();
+    saveAllAccounts(accounts);
+    if (showMsg) showToast(`[${currentUser}] 전투 기록이 저장되었습니다.`);
+  }
+
+  function normalizeState(rawState) {
+    const base = createDefaultState();
+    if (!rawState || typeof rawState !== 'object') return base;
+    base.gold = Number(rawState.gold) || 0;
+    base.totalKills = Number(rawState.totalKills) || 0;
+    base.totalGoldEarned = Math.max(base.gold, Number(rawState.totalGoldEarned) || 0);
+    if (rawState.cats && typeof rawState.cats === 'object') {
+      Object.keys(base.cats).forEach(k => {
+        base.cats[k] = Number(rawState.cats[k]) || 0;
+      });
+    }
+    base.muted = Boolean(rawState.muted);
+    return base;
+  }
+
+  function showToast(msg) {
+    const toast = document.getElementById('toast');
+    document.getElementById('toast-text').textContent = msg;
+    toast.classList.add('show');
+    clearTimeout(toast._timer);
+    toast._timer = setTimeout(() => toast.classList.remove('show'), 2000);
+  }
+
+  // 로그인 터미널 UI 로직
+  const loginOverlay = document.getElementById('login-overlay');
+  const terminalCard = document.getElementById('terminal-card');
+  const loginForm = document.getElementById('login-form');
+  const nicknameInput = document.getElementById('nickname-input');
+  const pinInput = document.getElementById('pin-input');
+  const loginError = document.getElementById('login-error');
+  const loginErrorText = document.getElementById('login-error-text');
+  const recentListEl = document.getElementById('recent-list');
+
+  pinInput.addEventListener('input', () => {
+    pinInput.value = pinInput.value.replace(/[^0-9]/g, '').slice(0, 4);
+    hideLoginError();
+  });
+
+  nicknameInput.addEventListener('input', () => {
+    hideLoginError();
+  });
+
+  function showLoginError(message) {
+    loginErrorText.textContent = message;
+    loginError.classList.add('show');
+    terminalCard.classList.remove('shake');
+    void terminalCard.offsetWidth;
+    terminalCard.classList.add('shake');
+    sfx.playAuthError();
+  }
+
+  function hideLoginError() {
+    loginError.classList.remove('show');
+  }
+
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function renderRecentAccounts() {
+    const accounts = getAllAccounts();
+    const entries = Object.entries(accounts).sort((a, b) => (b[1].lastLogin || 0) - (a[1].lastLogin || 0));
+    recentListEl.innerHTML = '';
+
+    if (entries.length === 0) {
+      recentListEl.innerHTML = '<div class="no-recent">등록된 병사 기록이 없습니다. 새 닉네임과 4자리 PIN으로 즉시 등록됩니다.</div>';
+      return;
+    }
+
+    entries.forEach(([nick]) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'recent-chip';
+      btn.innerHTML = `${ICONS.dogTag}<span>${escapeHtml(nick)}</span>`;
+      btn.addEventListener('click', () => {
+        nicknameInput.value = nick;
+        pinInput.value = '';
+        hideLoginError();
+        pinInput.focus();
+      });
+      recentListEl.appendChild(btn);
+    });
+  }
+
+  function resetBattlefieldEntities() {
+    combo = 0;
+    comboTimer = 0;
+    endFever();
+    mice = [];
+    catEntities = [];
+    particles = [];
+    floatingTexts = [];
+    slashEffects = [];
+    syncCatEntities();
+    for (let i = 0; i < 14; i++) {
+      spawnMouse();
+    }
+  }
+
+  function completeLogin(nickname, loadedState, isNewAccount) {
+    currentUser = nickname;
+    state = loadedState;
+    sfx.muted = state.muted;
+    updateMuteIcon();
+
+    document.getElementById('current-operator-name').textContent = nickname;
+    loginOverlay.classList.add('hidden');
+    hideLoginError();
+
+    resizeCanvas();
+    resetBattlefieldEntities();
+    lastRenderedGold = -1;
+    renderShop();
+    updateHUD();
+
+    sfx.playAuthSuccess();
+    showToast(
+      isNewAccount
+        ? `신규 병사 [${nickname}] 등록 완료! 하드코어 작전 개시!`
+        : `병사 [${nickname}] 인증 완료! 전투 데이터를 복구했습니다.`
+    );
+  }
+
+  loginForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    sfx.init();
+
+    const nickname = nicknameInput.value.trim();
+    const pin = pinInput.value.trim();
+
+    if (!nickname) {
+      showLoginError('병사 닉네임을 입력하십시오.');
+      nicknameInput.focus();
+      return;
+    }
+
+    if (!/^\d{4}$/.test(pin)) {
+      showLoginError('보안 코드는 숫자 4자리여야 합니다.');
+      pinInput.focus();
+      return;
+    }
+
+    const accounts = getAllAccounts();
+
+    if (accounts[nickname]) {
+      if (accounts[nickname].pin !== pin) {
+        showLoginError('4자리 보안 코드가 일치하지 않습니다.');
+        pinInput.value = '';
+        pinInput.focus();
+        return;
+      }
+
+      accounts[nickname].lastLogin = Date.now();
+      saveAllAccounts(accounts);
+      const loaded = normalizeState(accounts[nickname].state);
+      completeLogin(nickname, loaded, false);
+    } else {
+      const initialState = createDefaultState();
+      accounts[nickname] = {
+        pin,
+        lastLogin: Date.now(),
+        state: initialState
+      };
+      saveAllAccounts(accounts);
+      completeLogin(nickname, initialState, true);
+    }
+  });
+
+  document.getElementById('logout-btn').addEventListener('click', () => {
+    if (!currentUser) return;
+    saveCurrentAccount(false);
+    currentUser = null;
+    endFever();
+
+    pinInput.value = '';
+    hideLoginError();
+    renderRecentAccounts();
+    loginOverlay.classList.remove('hidden');
+    pinInput.focus();
+  });
+
+  // ==========================================
+  // 4. 계산 헬퍼 및 세계 순위(WORLD RANKING) 로직
+  // ==========================================
+  function formatGold(n) {
+    n = Math.floor(n);
+    if (n >= 100000000) return (n / 100000000).toFixed(2) + '억';
+    if (n >= 10000) return (n / 10000).toFixed(1) + '만';
+    return n.toLocaleString('ko-KR');
+  }
+
+  function getCatCost(catType) {
+    const count = state.cats[catType.id] || 0;
+    return Math.floor(catType.baseCost * Math.pow(catType.costMult, count));
+  }
+
+  function getTotalCatCount(catsObj) {
+    if (!catsObj) return 0;
+    return Object.values(catsObj).reduce((acc, v) => acc + (Number(v) || 0), 0);
+  }
+
+  function calculateCombatScore(kills, totalGoldEarned, totalCats) {
+    return Math.floor((kills * 15) + (totalGoldEarned * 0.5) + (totalCats * 250));
+  }
+
+  const rankingModal = document.getElementById('ranking-modal');
+  const rankingListEl = document.getElementById('ranking-list');
+
+  function openWorldRanking() {
+    if (!currentUser) return;
+    saveCurrentAccount(false);
+
+    const accounts = getAllAccounts();
+    const leaderboard = [];
+
+    // 1) 로컬에 등록된 모든 실제 플레이어 계정 추가
+    Object.entries(accounts).forEach(([nick, accData]) => {
+      const s = normalizeState(accData.state);
+      const catsCount = getTotalCatCount(s.cats);
+      const score = calculateCombatScore(s.totalKills, s.totalGoldEarned, catsCount);
+      leaderboard.push({
+        name: nick,
+        kills: s.totalKills,
+        gold: s.totalGoldEarned,
+        cats: catsCount,
+        score,
+        isPlayer: true,
+        isCurrentUser: nick === currentUser
+      });
+    });
+
+    // 2) 경쟁 AI 정예 헌터 데이터 추가 (동일 닉네임 중복 방지)
+    AI_ELITE_HUNTERS.forEach(ai => {
+      if (!accounts[ai.name]) {
+        const score = calculateCombatScore(ai.kills, ai.gold, ai.cats);
+        leaderboard.push({
+          name: ai.name,
+          kills: ai.kills,
+          gold: ai.gold,
+          cats: ai.cats,
+          score,
+          isPlayer: false,
+          isCurrentUser: false
+        });
+      }
+    });
+
+    // 전투력 점수 내림차순 정렬
+    leaderboard.sort((a, b) => b.score - a.score);
+
+    rankingListEl.innerHTML = '';
+    let myRankIndex = -1;
+    let myEntry = null;
+
+    leaderboard.forEach((entry, idx) => {
+      const rankNum = idx + 1;
+      if (entry.isCurrentUser) {
+        myRankIndex = rankNum;
+        myEntry = entry;
+      }
+
+      const row = document.createElement('div');
+      let topClass = '';
+      if (rankNum === 1) topClass = 'top-1';
+      else if (rankNum === 2) topClass = 'top-2';
+      else if (rankNum === 3) topClass = 'top-3';
+
+      row.className = `rank-row ${topClass} ${entry.isCurrentUser ? 'is-me' : ''}`;
+      row.innerHTML = `
+        <div class="rank-pos">#${rankNum}</div>
+        <div class="rank-info">
+          <div class="rank-name-line">
+            <span>${escapeHtml(entry.name)}</span>
+            ${entry.isCurrentUser ? '<span class="tag-me">본인</span>' : (!entry.isPlayer ? '<span class="tag-ai">정예 AI</span>' : '<span class="tag-ai">병사</span>')}
+          </div>
+          <div class="rank-stats-line">
+            <span>${ICONS.killSkull} ${formatGold(entry.kills)}킬</span>
+            <span>${ICONS.coinTiny} ${formatGold(entry.gold)}G</span>
+            <span>부대 ${entry.cats}기</span>
+          </div>
+        </div>
+        <div class="rank-score-box">
+          <div class="rank-score-val">${formatGold(entry.score)}</div>
+          <div class="rank-score-label">COMBAT PTS</div>
+        </div>
+      `;
+      rankingListEl.appendChild(row);
+    });
+
+    if (myEntry) {
+      document.getElementById('my-rank-summary').textContent = `내 세계 순위: #${myRankIndex} / ${leaderboard.length}명 (${myEntry.name})`;
+      document.getElementById('my-score-summary').textContent = `${formatGold(myEntry.score)} PTS`;
+    }
+
+    rankingModal.classList.add('open');
+  }
+
+  document.getElementById('ranking-btn').addEventListener('click', openWorldRanking);
+  document.getElementById('close-ranking-btn').addEventListener('click', () => {
+    rankingModal.classList.remove('open');
+  });
+  rankingModal.addEventListener('click', (e) => {
+    if (e.target === rankingModal) rankingModal.classList.remove('open');
+  });
+
+  // ==========================================
+  // 5. 캔버스 초기화 및 다크 인더스트리얼 아레나 렌더링
+  // ==========================================
+  const canvas = document.getElementById('game-canvas');
+  const ctx = canvas.getContext('2d');
+  let width = 360;
+  let height = 500;
+
+  function resizeCanvas() {
+    const container = document.getElementById('canvas-container');
+    const rect = container.getBoundingClientRect();
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    width = Math.max(100, rect.width);
+    height = Math.max(100, rect.height);
+    canvas.width = width * dpr;
+    canvas.height = height * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  window.addEventListener('resize', resizeCanvas);
+
+  function drawArenaFloor() {
+    ctx.fillStyle = '#58331c';
+    ctx.fillRect(0, 0, width, height);
+
+    const plankH = 42;
+    const rows = Math.ceil(height / plankH);
+    for (let r = 0; r < rows; r++) {
+      const y = r * plankH;
+      ctx.fillStyle = r % 2 === 0 ? '#5e371f' : '#4f2d18';
+      ctx.fillRect(0, y, width, plankH);
+
+      ctx.fillStyle = 'rgba(14, 7, 3, 0.68)';
+      ctx.fillRect(0, y, width, 2.5);
+
+      const offset = (r % 3) * 75 + 45;
+      for (let x = offset; x < width; x += 170) {
+        ctx.fillStyle = 'rgba(14, 7, 3, 0.62)';
+        ctx.fillRect(x, y, 2.5, plankH);
+
+        ctx.fillStyle = '#222730';
+        ctx.beginPath();
+        ctx.arc(x - 6, y + 8, 2, 0, Math.PI * 2);
+        ctx.arc(x - 6, y + plankH - 8, 2, 0, Math.PI * 2);
+        ctx.arc(x + 8, y + 8, 2, 0, Math.PI * 2);
+        ctx.arc(x + 8, y + plankH - 8, 2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      ctx.strokeStyle = 'rgba(22, 11, 4, 0.25)';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(12, y + plankH * 0.45);
+      ctx.quadraticCurveTo(width * 0.5, y + plankH * 0.32, width - 12, y + plankH * 0.58);
+      ctx.stroke();
+    }
+
+    const arenaX = width / 2;
+    const arenaY = height / 2;
+    const arenaR = Math.min(width, height) * 0.34;
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(arenaX, arenaY, arenaR, 0, Math.PI * 2);
+    ctx.fillStyle = isFever ? 'rgba(217, 4, 41, 0.18)' : 'rgba(14, 9, 6, 0.24)';
+    ctx.fill();
+    ctx.lineWidth = 3.5;
+    ctx.setLineDash([16, 10]);
+    ctx.strokeStyle = isFever ? 'rgba(255, 183, 3, 0.78)' : 'rgba(217, 4, 41, 0.48)';
+    ctx.stroke();
+
+    ctx.setLineDash([]);
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = isFever ? 'rgba(239, 35, 60, 0.55)' : 'rgba(18, 10, 6, 0.35)';
+    ctx.beginPath();
+    ctx.moveTo(arenaX - 24, arenaY);
+    ctx.lineTo(arenaX + 24, arenaY);
+    ctx.moveTo(arenaX, arenaY - 24);
+    ctx.lineTo(arenaX, arenaY + 24);
+    ctx.stroke();
+    ctx.restore();
+
+    ctx.strokeStyle = '#181c24';
+    ctx.lineWidth = 12;
+    ctx.strokeRect(0, 0, width, height);
+
+    ctx.strokeStyle = isFever ? '#ef233c' : '#3a4250';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(6, 6, width - 12, height - 12);
+
+    if (isFever) {
+      ctx.save();
+      ctx.strokeStyle = 'rgba(239, 35, 60, 0.58)';
+      ctx.lineWidth = 10;
+      ctx.strokeRect(8, 8, width - 16, height - 16);
+      ctx.restore();
+    }
+  }
+
+  // ==========================================
+  // 6. 맵 가장자리 출몰 & 4종의 사나운 쥐 엔티티
+  // ==========================================
+  function getEdgeSpawnPositionAndDirection() {
+    const edgePad = 12;
+    const side = Math.floor(Math.random() * 4);
+    let x = 0;
+    let y = 0;
+
+    if (side === 0) {
+      x = edgePad + Math.random() * Math.max(20, width - edgePad * 2);
+      y = edgePad;
+    } else if (side === 1) {
+      x = edgePad + Math.random() * Math.max(20, width - edgePad * 2);
+      y = Math.max(edgePad, height - edgePad);
+    } else if (side === 2) {
+      x = edgePad;
+      y = edgePad + Math.random() * Math.max(20, height - edgePad * 2);
+    } else {
+      x = Math.max(edgePad, width - edgePad);
+      y = edgePad + Math.random() * Math.max(20, height - edgePad * 2);
+    }
+
+    const targetX = width * (0.25 + Math.random() * 0.5);
+    const targetY = height * (0.25 + Math.random() * 0.5);
+    const angle = Math.atan2(targetY - y, targetX - x) + (Math.random() - 0.5) * 0.45;
+
+    return { x, y, angle };
+  }
+
+  function spawnMouse(forceBoss = false) {
+    const { x, y, angle } = getEdgeSpawnPositionAndDirection();
+
+    let type = 'gray';
+    const roll = Math.random();
+    if (forceBoss || roll < 0.06) {
+      type = 'boss';
+    } else if (roll < 0.15) {
+      type = 'speedster';
+    } else if (roll < 0.35) {
+      type = 'white';
+    }
+
+    spawnParticles(
+      x,
+      y,
+      type === 'speedster' ? '#ef233c' : (type === 'boss' ? '#ffb703' : 'rgba(210, 185, 160, 0.85)'),
+      type === 'speedster' ? 9 : 5
+    );
+
+    if (type === 'gray') {
+      // 1) 일반 회색쥐 (빠르고 날렵함)
+      mice.push({
+        type: 'gray',
+        x, y,
+        vx: Math.cos(angle) * 95,
+        vy: Math.sin(angle) * 95,
+        speed: 95,
+        radius: 9,
+        hp: 1,
+        maxHp: 1,
+        baseGold: 8,
+        turnTimer: 0.85 + Math.random() * 1.6,
+        wiggle: Math.random() * 10,
+        hitFlash: 0,
+        trail: []
+      });
+    } else if (type === 'white') {
+      // 2) 날쌘 흰쥐
+      mice.push({
+        type: 'white',
+        x, y,
+        vx: Math.cos(angle) * 190,
+        vy: Math.sin(angle) * 190,
+        speed: 190,
+        radius: 8,
+        hp: 1,
+        maxHp: 1,
+        baseGold: 24,
+        turnTimer: 0.48 + Math.random() * 1.0,
+        wiggle: Math.random() * 10,
+        hitFlash: 0,
+        trail: []
+      });
+    } else if (type === 'speedster') {
+      // 3) 광속 폭주쥐 (하드코어 체력 2, 초고속 340px/s)
+      if (currentUser) sfx.playSpeedsterZip();
+      mice.push({
+        type: 'speedster',
+        x, y,
+        vx: Math.cos(angle) * 340,
+        vy: Math.sin(angle) * 340,
+        speed: 340,
+        radius: 8,
+        hp: 2,
+        maxHp: 2,
+        baseGold: 90,
+        turnTimer: 0.3 + Math.random() * 0.5,
+        wiggle: Math.random() * 10,
+        hitFlash: 0,
+        trail: []
+      });
+    } else {
+      // 4) 황금 대왕쥐 (하드코어 중장갑 체력 9)
+      mice.push({
+        type: 'boss',
+        x, y,
+        vx: Math.cos(angle) * 52,
+        vy: Math.sin(angle) * 52,
+        speed: 52,
+        radius: 19,
+        hp: 9,
+        maxHp: 9,
+        baseGold: 260,
+        turnTimer: 1.3 + Math.random() * 1.7,
+        wiggle: Math.random() * 10,
+        hitFlash: 0,
+        trail: []
+      });
+    }
+  }
+
+  function drawMouse(m) {
+    if (m.type === 'speedster' && m.trail && m.trail.length > 1) {
+      ctx.save();
+      for (let i = 0; i < m.trail.length; i++) {
+        const pt = m.trail[i];
+        const ratio = (i + 1) / m.trail.length;
+        ctx.fillStyle = `rgba(239, 35, 60, ${ratio * 0.48})`;
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, m.radius * (0.4 + ratio * 0.55), 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    ctx.save();
+    ctx.translate(m.x, m.y);
+    const angle = Math.atan2(m.vy, m.vx);
+
+    ctx.fillStyle = 'rgba(0,0,0,0.36)';
+    ctx.beginPath();
+    ctx.ellipse(0, m.radius * 0.65, m.radius * 0.95, m.radius * 0.45, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.rotate(angle);
+
+    const tailWag = Math.sin(m.wiggle * (m.type === 'speedster' ? 18 : 11)) * 5;
+    ctx.strokeStyle = m.type === 'boss' ? '#d97706' : (m.type === 'speedster' ? '#ef233c' : '#b85c5c');
+    ctx.lineWidth = m.type === 'boss' ? 3 : 1.8;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(-m.radius * 0.85, 0);
+    ctx.quadraticCurveTo(-m.radius * 1.6, tailWag, -m.radius * 2.2, -tailWag * 0.7);
+    ctx.stroke();
+
+    let bodyFill = '#4b525e';
+    let earFill = '#9e2a2b';
+    if (m.type === 'white') {
+      bodyFill = '#e2e8f0';
+      earFill = '#d90429';
+    } else if (m.type === 'speedster') {
+      bodyFill = '#14080d';
+      earFill = '#ef233c';
+    } else if (m.type === 'boss') {
+      bodyFill = '#e88d34';
+      earFill = '#9b2226';
+    }
+
+    if (m.hitFlash > 0) {
+      bodyFill = '#ffffff';
+    }
+
+    ctx.fillStyle = bodyFill;
+    ctx.strokeStyle = m.type === 'speedster' ? '#ef233c' : '#111318';
+    ctx.lineWidth = m.type === 'speedster' ? 1.8 : 1.5;
+    ctx.beginPath();
+    ctx.ellipse(0, 0, m.radius * (m.type === 'speedster' ? 1.22 : 1.05), m.radius * (m.type === 'speedster' ? 0.66 : 0.74), 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    if (m.type === 'speedster') {
+      ctx.strokeStyle = '#ffb703';
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(-m.radius * 0.6, 0);
+      ctx.lineTo(m.radius * 0.25, 0);
+      ctx.stroke();
+    }
+
+    ctx.beginPath();
+    ctx.moveTo(-m.radius * 0.5, -m.radius * 0.65);
+    ctx.lineTo(-m.radius * 0.75, -m.radius * 0.98);
+    ctx.lineTo(-m.radius * 0.2, -m.radius * 0.72);
+    ctx.moveTo(-m.radius * 0.5, m.radius * 0.65);
+    ctx.lineTo(-m.radius * 0.75, m.radius * 0.98);
+    ctx.lineTo(-m.radius * 0.2, m.radius * 0.72);
+    ctx.stroke();
+
+    [-1, 1].forEach(side => {
+      ctx.fillStyle = bodyFill;
+      ctx.beginPath();
+      ctx.moveTo(m.radius * 0.05, side * m.radius * 0.45);
+      ctx.lineTo(m.radius * 0.22, side * m.radius * 0.98);
+      ctx.lineTo(m.radius * 0.48, side * m.radius * 0.52);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = earFill;
+      ctx.beginPath();
+      ctx.arc(m.radius * 0.25, side * m.radius * 0.66, m.radius * 0.16, 0, Math.PI * 2);
+      ctx.fill();
+    });
+
+    ctx.fillStyle = '#ffffff';
+    ctx.strokeStyle = '#08090c';
+    ctx.lineWidth = 0.8;
+    [-1, 1].forEach(side => {
+      ctx.beginPath();
+      ctx.moveTo(m.radius * 0.85, side * m.radius * 0.14);
+      ctx.lineTo(m.radius * 1.25, side * m.radius * 0.24);
+      ctx.lineTo(m.radius * 0.92, side * m.radius * 0.32);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+    });
+
+    ctx.fillStyle = (m.type === 'boss' || m.type === 'speedster') ? '#ffb703' : '#ef233c';
+    ctx.beginPath();
+    ctx.arc(m.radius * 0.56, -m.radius * 0.26, m.radius * 0.17, 0, Math.PI * 2);
+    ctx.arc(m.radius * 0.56, m.radius * 0.26, m.radius * 0.17, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.strokeStyle = m.type === 'speedster' ? '#ef233c' : '#090a0d';
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(m.radius * 0.36, -m.radius * 0.44);
+    ctx.lineTo(m.radius * 0.74, -m.radius * 0.16);
+    ctx.moveTo(m.radius * 0.36, m.radius * 0.44);
+    ctx.lineTo(m.radius * 0.74, m.radius * 0.16);
+    ctx.stroke();
+
+    ctx.fillStyle = m.type === 'speedster' ? '#ef233c' : '#9b2226';
+    ctx.beginPath();
+    ctx.arc(m.radius * 1.04, 0, m.radius * 0.15, 0, Math.PI * 2);
+    ctx.fill();
+
+    if (m.type === 'boss') {
+      ctx.fillStyle = '#d90429';
+      ctx.beginPath();
+      ctx.moveTo(-4, -5);
+      ctx.lineTo(5, 0);
+      ctx.lineTo(-4, 5);
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    ctx.restore();
+
+    // 다중 체력(HP > 1) 적 체력바 (황금 대왕쥐 & 광속 폭주쥐)
+    if (m.maxHp > 1 && m.hp < m.maxHp) {
+      const barW = m.type === 'boss' ? 36 : 22;
+      const barH = 4.5;
+      const bx = m.x - barW / 2;
+      const by = m.y - m.radius - 10;
+      ctx.fillStyle = 'rgba(0,0,0,0.88)';
+      ctx.fillRect(bx - 1, by - 1, barW + 2, barH + 2);
+      ctx.fillStyle = m.type === 'boss' ? '#ef233c' : '#ffb703';
+      ctx.fillRect(bx, by, barW * (m.hp / m.maxHp), barH);
+    }
+  }
+
+  // ==========================================
+  // 7. 맹수 고양이 엔티티 및 벡터 드로잉
+  // ==========================================
+  function syncCatEntities() {
+    CAT_TYPES.forEach(type => {
+      const targetCount = state.cats[type.id] || 0;
+      const currentCats = catEntities.filter(c => c.typeId === type.id);
+      if (currentCats.length < targetCount) {
+        const toAdd = targetCount - currentCats.length;
+        for (let i = 0; i < toAdd; i++) {
+          catEntities.push({
+            typeId: type.id,
+            x: width * (0.15 + Math.random() * 0.7),
+            y: height * (0.15 + Math.random() * 0.7),
+            vx: 0,
+            vy: 0,
+            facing: 1,
+            cooldownTimer: Math.random() * 0.4,
+            animPhase: Math.random() * Math.PI * 2,
+            pounceAnim: 0
+          });
+        }
+      } else if (currentCats.length > targetCount) {
+        catEntities = catEntities.filter(c => c.typeId !== type.id);
+      }
+    });
+  }
+
+  function drawCat(cat) {
+    const spec = CAT_TYPES.find(t => t.id === cat.typeId);
+    if (!spec) return;
+
+    ctx.save();
+    ctx.translate(cat.x, cat.y);
+
+    const bounce = Math.abs(Math.sin(cat.animPhase * 7)) * 3.5;
+    const scaleBoost = 1 + cat.pounceAnim * 0.32;
+    ctx.scale(scaleBoost, scaleBoost);
+
+    if (cat.pounceAnim > 0.1 || spec.id === 'golden') {
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(0, 0, spec.size * 1.25, 0, Math.PI * 2);
+      ctx.fillStyle = spec.id === 'golden'
+        ? 'rgba(255, 183, 3, 0.24)'
+        : `rgba(217, 4, 41, ${cat.pounceAnim * 0.36})`;
+      ctx.fill();
+      ctx.restore();
+    }
+
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.38)';
+    ctx.beginPath();
+    ctx.ellipse(0, spec.size * 0.85, spec.size * 0.9, spec.size * 0.42, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.translate(0, -bounce);
+
+    const tailAngle = Math.sin(cat.animPhase * 6) * 0.5;
+    ctx.save();
+    ctx.translate(-cat.facing * spec.size * 0.65, spec.size * 0.35);
+    ctx.rotate(tailAngle);
+    ctx.strokeStyle = spec.bodyColor;
+    ctx.lineWidth = 5.5;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.quadraticCurveTo(-cat.facing * 14, -12, -cat.facing * 9, -22);
+    ctx.stroke();
+    ctx.restore();
+
+    ctx.fillStyle = spec.bodyColor;
+    ctx.beginPath();
+    ctx.ellipse(0, spec.size * 0.25, spec.size * 0.8, spec.size * 0.68, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = '#0a0c10';
+    ctx.stroke();
+
+    if (spec.id === 'tuxedo') {
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.ellipse(cat.facing * 3, spec.size * 0.3, spec.size * 0.36, spec.size * 0.42, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    const headY = -spec.size * 0.38;
+    const headR = spec.size * 0.74;
+
+    [-1, 1].forEach(side => {
+      const earX = side * headR * 0.6;
+      const earTopY = headY - headR * 1.38;
+      ctx.fillStyle = spec.bodyColor;
+      ctx.beginPath();
+      ctx.moveTo(earX - side * 7, headY - headR * 0.35);
+      ctx.lineTo(earX + side * 2, earTopY);
+      ctx.lineTo(earX + side * 7, headY - headR * 0.3);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = spec.earInner;
+      ctx.beginPath();
+      ctx.moveTo(earX - side * 3.5, headY - headR * 0.4);
+      ctx.lineTo(earX + side * 1, earTopY + 5);
+      ctx.lineTo(earX + side * 3.5, headY - headR * 0.38);
+      ctx.closePath();
+      ctx.fill();
+    });
+
+    ctx.fillStyle = spec.bodyColor;
+    ctx.beginPath();
+    ctx.arc(0, headY, headR, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    [-1, 1].forEach(side => {
+      ctx.fillStyle = spec.bodyColor;
+      ctx.beginPath();
+      ctx.moveTo(side * headR * 0.85, headY);
+      ctx.lineTo(side * headR * 1.28, headY + 2);
+      ctx.lineTo(side * headR * 0.82, headY + 6);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+    });
+
+    if (spec.id === 'cheese' || spec.id === 'mackerel') {
+      ctx.strokeStyle = spec.stripeColor;
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.moveTo(0, headY - headR * 0.88);
+      ctx.lineTo(0, headY - headR * 0.42);
+      ctx.moveTo(-4.5, headY - headR * 0.8);
+      ctx.lineTo(-4.5, headY - headR * 0.48);
+      ctx.moveTo(4.5, headY - headR * 0.8);
+      ctx.lineTo(4.5, headY - headR * 0.48);
+      ctx.stroke();
+    }
+
+    if (spec.id === 'mackerel' || spec.id === 'tuxedo') {
+      ctx.strokeStyle = '#ef233c';
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(-headR * 0.62, headY - 4);
+      ctx.lineTo(-headR * 0.35, headY + 3);
+      ctx.stroke();
+    }
+
+    if (spec.id === 'golden') {
+      ctx.fillStyle = '#ffb703';
+      ctx.strokeStyle = '#7f2900';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(-7, headY - headR * 0.92);
+      ctx.lineTo(-9, headY - headR * 1.52);
+      ctx.lineTo(-2, headY - headR * 1.18);
+      ctx.lineTo(0, headY - headR * 1.62);
+      ctx.lineTo(2, headY - headR * 1.18);
+      ctx.lineTo(9, headY - headR * 1.52);
+      ctx.lineTo(7, headY - headR * 0.92);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+    }
+
+    const eyeOffsetX = cat.facing * 2.5;
+    [-1, 1].forEach(side => {
+      const ex = side * headR * 0.38 + eyeOffsetX;
+      const ey = headY - 0.5;
+
+      ctx.fillStyle = spec.eyeColor;
+      ctx.beginPath();
+      ctx.ellipse(ex, ey, 3.1, 2.5, side * 0.25, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#08090c';
+      ctx.beginPath();
+      ctx.ellipse(ex, ey, 0.9, 2.3, 0, 0, Math.PI * 2);
+      ctx.fill();
+    });
+
+    ctx.strokeStyle = '#0a0c10';
+    ctx.lineWidth = 2.1;
+    ctx.beginPath();
+    ctx.moveTo(-headR * 0.65 + eyeOffsetX, headY - 4.5);
+    ctx.lineTo(-headR * 0.12 + eyeOffsetX, headY - 1.5);
+    ctx.moveTo(headR * 0.65 + eyeOffsetX, headY - 4.5);
+    ctx.lineTo(headR * 0.12 + eyeOffsetX, headY - 1.5);
+    ctx.stroke();
+
+    ctx.fillStyle = '#d90429';
+    ctx.beginPath();
+    ctx.arc(eyeOffsetX, headY + 2.5, 2, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = '#590d22';
+    ctx.beginPath();
+    ctx.ellipse(eyeOffsetX, headY + 5.8, 4.2, 2.3, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = '#0a0c10';
+    ctx.lineWidth = 1.2;
+    ctx.stroke();
+
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath();
+    ctx.moveTo(eyeOffsetX - 3.2, headY + 4.4);
+    ctx.lineTo(eyeOffsetX - 2.2, headY + 7.4);
+    ctx.lineTo(eyeOffsetX - 1.2, headY + 4.4);
+    ctx.moveTo(eyeOffsetX + 1.2, headY + 4.4);
+    ctx.lineTo(eyeOffsetX + 2.2, headY + 7.4);
+    ctx.lineTo(eyeOffsetX + 3.2, headY + 4.4);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.strokeStyle = spec.id === 'tuxedo' ? '#cbd5e1' : '#1e222b';
+    ctx.lineWidth = 1.2;
+    [-1, 1].forEach(side => {
+      ctx.beginPath();
+      ctx.moveTo(side * headR * 0.65 + eyeOffsetX, headY + 2);
+      ctx.lineTo(side * headR * 1.3 + eyeOffsetX, headY + 0.5);
+      ctx.moveTo(side * headR * 0.65 + eyeOffsetX, headY + 4.5);
+      ctx.lineTo(side * headR * 1.28 + eyeOffsetX, headY + 6);
+      ctx.stroke();
+    });
+
+    ctx.restore();
+  }
+
+  // ==========================================
+  // 8. 이펙트 및 쥐 처치 로직
+  // ==========================================
+  function spawnParticles(x, y, color, count = 10) {
+    for (let i = 0; i < count; i++) {
+      const ang = Math.random() * Math.PI * 2;
+      const spd = 60 + Math.random() * 130;
+      particles.push({
+        x, y,
+        vx: Math.cos(ang) * spd,
+        vy: Math.sin(ang) * spd,
+        life: 0.4 + Math.random() * 0.25,
+        maxLife: 0.65,
+        size: 2.8 + Math.random() * 3.2,
+        color
+      });
+    }
+  }
+
+  function spawnFloatingText(x, y, text, color = '#ffb703', scale = 1) {
+    floatingTexts.push({
+      x, y,
+      vy: -60,
+      text,
+      color,
+      scale,
+      life: 0.85,
+      maxLife: 0.85
+    });
+  }
+
+  function spawnSlashEffect(x, y, radius) {
+    slashEffects.push({
+      x, y,
+      radius,
+      angle: (Math.random() - 0.5) * 0.7 - 0.45,
+      life: 0.26,
+      maxLife: 0.26
+    });
+  }
+
+  function addComboAndFever() {
+    combo++;
+    comboTimer = 2.4;
+    if (!isFever) {
+      feverGauge = Math.min(100, feverGauge + 5.2);
+      if (feverGauge >= 100) {
+        startFever();
+      }
+    }
+  }
+
+  function startFever() {
+    isFever = true;
+    feverTimeLeft = 10.0;
+    feverGauge = 100;
+    sfx.playFever();
+    document.getElementById('fever-banner').classList.add('show');
+    document.getElementById('fever-bar-fill').classList.add('active');
+    for (let i = 0; i < 22; i++) {
+      spawnMouse(i < 2);
+    }
+  }
+
+  function endFever() {
+    isFever = false;
+    feverGauge = 0;
+    document.getElementById('fever-banner').classList.remove('show');
+    document.getElementById('fever-bar-fill').classList.remove('active');
+  }
+
+  function damageOrCatchMouse(mouse, isManual, catGoldMult = 1) {
+    mouse.hp -= 1;
+    mouse.hitFlash = 0.12;
+
+    if (mouse.hp > 0) {
+      sfx.playHit();
+      spawnParticles(mouse.x, mouse.y, '#d90429', 7);
+      spawnFloatingText(mouse.x, mouse.y - 14, `강타! (${mouse.hp}/${mouse.maxHp})`, '#ffb703', 0.9);
+      return false;
+    }
+
+    let earned = mouse.baseGold;
+    if (!isManual) {
+      earned = Math.round(earned * catGoldMult);
+    }
+
+    if (isFever) {
+      earned *= 2;
+    }
+
+    state.gold += earned;
+    state.totalKills += 1;
+    state.totalGoldEarned += earned;
+    addComboAndFever();
+
+    sfx.playSqueak();
+    sfx.playCoin();
+
+    const pColor = mouse.type === 'boss'
+      ? '#ffb703'
+      : (mouse.type === 'speedster' ? '#ef233c' : (mouse.type === 'white' ? '#d90429' : '#ff9f1c'));
+    const pCount = mouse.type === 'boss' ? 24 : (mouse.type === 'speedster' ? 18 : 11);
+    spawnParticles(mouse.x, mouse.y, pColor, pCount);
+    spawnFloatingText(
+      mouse.x,
+      mouse.y - 10,
+      mouse.type === 'speedster' ? `CRIT +${formatGold(earned)}G` : `+${formatGold(earned)}G`,
+      isFever || mouse.type === 'speedster' ? '#ef233c' : '#ffb703',
+      mouse.type === 'boss' ? 1.35 : (mouse.type === 'speedster' ? 1.2 : 1.0)
+    );
+
+    return true;
+  }
+
+  function handlePointerDown(e) {
+    if (!currentUser) return;
+    e.preventDefault();
+    sfx.init();
+
+    const rect = canvas.getBoundingClientRect();
+    let clientX, clientY;
+    if (e.touches && e.touches.length > 0) {
+      clientX = e.touches[0].clientX;
+      clientY = e.touches[0].clientY;
+    } else {
+      clientX = e.clientX;
+      clientY = e.clientY;
+    }
+
+    const x = clientX - rect.left;
+    const y = clientY - rect.top;
+
+    spawnSlashEffect(x, y, MANUAL_SLASH_RADIUS);
+
+    let caughtAny = false;
+    for (let i = mice.length - 1; i >= 0; i--) {
+      const m = mice[i];
+      const dist = Math.hypot(m.x - x, m.y - y);
+      if (dist <= MANUAL_SLASH_RADIUS + m.radius) {
+        caughtAny = true;
+        const dead = damageOrCatchMouse(m, true, 1);
+        if (dead) {
+          mice.splice(i, 1);
+        }
+      }
+    }
+
+    if (!caughtAny) {
+      spawnParticles(x, y, '#94a3b8', 5);
+    }
+
+    updateHUD();
+  }
+
+  canvas.addEventListener('pointerdown', handlePointerDown);
+
+  // ==========================================
+  // 9. 메인 업데이트 루프
+  // ==========================================
+  let lastTime = performance.now();
+  let spawnTimer = 0;
+  let saveTimer = 0;
+
+  function update(dt) {
+    if (!currentUser) return;
+
+    if (combo > 0) {
+      comboTimer -= dt;
+      if (comboTimer <= 0) {
+        combo = 0;
+      }
+    }
+
+    if (isFever) {
+      feverTimeLeft -= dt;
+      feverGauge = Math.max(0, (feverTimeLeft / 10.0) * 100);
+      if (feverTimeLeft <= 0) {
+        endFever();
+      }
+    } else if (feverGauge > 0) {
+      feverGauge = Math.max(0, feverGauge - dt * 2.6);
+    }
+
+    const maxMice = isFever ? 48 : 22;
+    const spawnInterval = isFever ? 0.16 : 0.54;
+    spawnTimer += dt;
+    if (spawnTimer >= spawnInterval) {
+      spawnTimer = 0;
+      if (mice.length < maxMice) {
+        spawnMouse();
+      }
+    }
+
+    const pad = 14;
+    for (let i = 0; i < mice.length; i++) {
+      const m = mice[i];
+      m.wiggle += dt;
+      if (m.hitFlash > 0) m.hitFlash -= dt;
+
+      if (m.type === 'speedster') {
+        m.trail.push({ x: m.x, y: m.y });
+        if (m.trail.length > 7) m.trail.shift();
+      }
+
+      m.turnTimer -= dt;
+      if (m.turnTimer <= 0) {
+        m.turnTimer = (m.type === 'speedster' ? 0.34 : (m.type === 'white' ? 0.48 : 0.95)) + Math.random() * 1.15;
+        const turnSpread = m.type === 'speedster' ? 1.5 : 2.2;
+        const angle = Math.atan2(m.vy, m.vx) + (Math.random() - 0.5) * turnSpread;
+        m.vx = Math.cos(angle) * m.speed;
+        m.vy = Math.sin(angle) * m.speed;
+      }
+
+      m.x += m.vx * dt;
+      m.y += m.vy * dt;
+
+      if (m.x < pad) { m.x = pad; m.vx = Math.abs(m.vx); }
+      if (m.x > width - pad) { m.x = width - pad; m.vx = -Math.abs(m.vx); }
+      if (m.y < pad) { m.y = pad; m.vy = Math.abs(m.vy); }
+      if (m.y > height - pad) { m.y = height - pad; m.vy = -Math.abs(m.vy); }
+    }
+
+    for (let i = 0; i < catEntities.length; i++) {
+      const cat = catEntities[i];
+      const spec = CAT_TYPES.find(t => t.id === cat.typeId);
+      if (!spec) continue;
+
+      cat.animPhase += dt;
+      if (cat.pounceAnim > 0) cat.pounceAnim = Math.max(0, cat.pounceAnim - dt * 3.4);
+      if (cat.cooldownTimer > 0) cat.cooldownTimer -= dt;
+
+      let nearest = null;
+      let minDist = Infinity;
+      for (let j = 0; j < mice.length; j++) {
+        const d = Math.hypot(mice[j].x - cat.x, mice[j].y - cat.y);
+        if (d < minDist) {
+          minDist = d;
+          nearest = mice[j];
+        }
+      }
+
+      if (nearest) {
+        const dx = nearest.x - cat.x;
+        const dy = nearest.y - cat.y;
+        const dist = Math.hypot(dx, dy) || 1;
+        if (Math.abs(dx) > 2) cat.facing = dx >= 0 ? 1 : -1;
+
+        const moveSpeed = isFever ? spec.speed * 1.3 : spec.speed;
+        if (dist > 12) {
+          cat.x += (dx / dist) * moveSpeed * dt;
+          cat.y += (dy / dist) * moveSpeed * dt;
+        }
+
+        if (dist <= spec.size + nearest.radius + 10 && cat.cooldownTimer <= 0) {
+          cat.cooldownTimer = isFever ? spec.cooldown * 0.65 : spec.cooldown;
+          cat.pounceAnim = 1.0;
+
+          let catchesLeft = spec.multiCatch;
+          const catchRange = spec.multiCatch > 1 ? 66 : 29;
+
+          for (let mIdx = mice.length - 1; mIdx >= 0 && catchesLeft > 0; mIdx--) {
+            const targetM = mice[mIdx];
+            const dToCat = Math.hypot(targetM.x - cat.x, targetM.y - cat.y);
+            if (dToCat <= catchRange + targetM.radius) {
+              catchesLeft--;
+              const dead = damageOrCatchMouse(targetM, false, spec.goldMult);
+              if (dead) {
+                mice.splice(mIdx, 1);
+              }
+            }
+          }
+        }
+      }
+    }
+
+    for (let i = particles.length - 1; i >= 0; i--) {
+      const p = particles[i];
+      p.life -= dt;
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      p.vx *= 0.93;
+      p.vy *= 0.93;
+      if (p.life <= 0) particles.splice(i, 1);
+    }
+
+    for (let i = floatingTexts.length - 1; i >= 0; i--) {
+      const ft = floatingTexts[i];
+      ft.life -= dt;
+      ft.y += ft.vy * dt;
+      if (ft.life <= 0) floatingTexts.splice(i, 1);
+    }
+
+    for (let i = slashEffects.length - 1; i >= 0; i--) {
+      const sw = slashEffects[i];
+      sw.life -= dt;
+      if (sw.life <= 0) slashEffects.splice(i, 1);
+    }
+
+    saveTimer += dt;
+    if (saveTimer >= 10) {
+      saveTimer = 0;
+      saveCurrentAccount(false);
+    }
+  }
+
+  function render() {
+    drawArenaFloor();
+
+    slashEffects.forEach(sw => {
+      const progress = 1 - sw.life / sw.maxLife;
+      const alpha = sw.life / sw.maxLife;
+
+      ctx.save();
+      ctx.translate(sw.x, sw.y);
+
+      ctx.beginPath();
+      ctx.arc(0, 0, sw.radius * (0.85 + progress * 0.25), 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(217, 4, 41, ${alpha * 0.16})`;
+      ctx.fill();
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = `rgba(255, 183, 3, ${alpha * 0.55})`;
+      ctx.stroke();
+
+      ctx.rotate(sw.angle);
+      const offsets = [-12, 0, 12];
+      offsets.forEach((off, idx) => {
+        const len = sw.radius * 0.88;
+        const curve = (idx - 1) * 4;
+
+        ctx.strokeStyle = `rgba(239, 35, 60, ${alpha * 0.95})`;
+        ctx.lineWidth = 6 * alpha + 1;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(-len, off - 6);
+        ctx.quadraticCurveTo(0, off + curve, len, off + 6);
+        ctx.stroke();
+
+        ctx.strokeStyle = `rgba(255, 250, 220, ${alpha})`;
+        ctx.lineWidth = 2.4 * alpha;
+        ctx.beginPath();
+        ctx.moveTo(-len * 0.85, off - 5);
+        ctx.quadraticCurveTo(0, off + curve, len * 0.85, off + 5);
+        ctx.stroke();
+      });
+
+      ctx.restore();
+    });
+
+    mice.forEach(drawMouse);
+
+    const sortedCats = [...catEntities].sort((a, b) => a.y - b.y);
+    sortedCats.forEach(drawCat);
+
+    particles.forEach(p => {
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
+      ctx.fillStyle = p.color;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    });
+
+    floatingTexts.forEach(ft => {
+      const alpha = Math.min(1, (ft.life / ft.maxLife) * 1.4);
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.font = `900 ${Math.round(14 * ft.scale)}px 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.lineWidth = 3.5;
+      ctx.strokeStyle = '#08090c';
+      ctx.strokeText(ft.text, ft.x, ft.y);
+      ctx.fillStyle = ft.color;
+      ctx.fillText(ft.text, ft.x, ft.y);
+      ctx.restore();
+    });
+  }
+
+  function gameLoop(now) {
+    const dt = Math.min(0.05, (now - lastTime) / 1000);
+    lastTime = now;
+
+    update(dt);
+    render();
+    if (currentUser) updateHUD();
+
+    requestAnimationFrame(gameLoop);
+  }
+
+  // ==========================================
+  // 10. UI 및 고양이 영입 상점 렌더링
+  // ==========================================
+  let lastRenderedGold = -1;
+
+  function updateHUD() {
+    const currentGold = Math.floor(state.gold);
+    document.getElementById('gold-display').textContent = formatGold(currentGold);
+    document.getElementById('fever-bar-fill').style.width = `${feverGauge}%`;
+    document.getElementById('combo-text').textContent = `${combo} COMBO`;
+
+    if (currentGold !== lastRenderedGold) {
+      lastRenderedGold = currentGold;
+      refreshShopButtons();
+    }
+  }
+
+  function refreshShopButtons() {
+    const buttons = document.querySelectorAll('.buy-btn');
+    buttons.forEach(btn => {
+      const cost = Number(btn.dataset.cost);
+      btn.disabled = state.gold < cost;
+    });
+  }
+
+  function renderShop() {
+    const container = document.getElementById('shop-content');
+    container.innerHTML = '';
+
+    CAT_TYPES.forEach(cat => {
+      const count = state.cats[cat.id] || 0;
+      const cost = getCatCost(cat);
+
+      const item = document.createElement('div');
+      item.className = 'shop-item';
+      item.innerHTML = `
+        <div class="item-icon">${cat.svgIcon}</div>
+        <div class="item-info">
+          <div class="item-title">
+            <span>${cat.name}</span>
+            <span class="item-badge">${count}기</span>
+          </div>
+          <div class="item-desc">${cat.desc}</div>
+        </div>
+        <button class="buy-btn" data-cost="${cost}" ${state.gold < cost ? 'disabled' : ''}>
+          배치<br>${formatGold(cost)}G
+        </button>
+      `;
+
+      item.querySelector('.buy-btn').addEventListener('click', () => {
+        if (state.gold >= cost) {
+          state.gold -= cost;
+          state.cats[cat.id] = count + 1;
+          sfx.playMeow();
+          syncCatEntities();
+          saveCurrentAccount(false);
+          renderShop();
+          updateHUD();
+        }
+      });
+
+      container.appendChild(item);
+    });
+  }
+
+  const muteBtn = document.getElementById('mute-btn');
+  function updateMuteIcon() {
+    muteBtn.innerHTML = state.muted ? ICONS.speakerOff : ICONS.speakerOn;
+  }
+  muteBtn.addEventListener('click', () => {
+    state.muted = !state.muted;
+    sfx.muted = state.muted;
+    updateMuteIcon();
+    saveCurrentAccount(false);
+    showToast(state.muted ? '사운드 비활성화' : '사운드 활성화');
+  });
+
+  const resetModal = document.getElementById('reset-modal');
+  document.getElementById('reset-btn').addEventListener('click', () => {
+    if (!currentUser) return;
+    resetModal.classList.add('open');
+  });
+
+  document.getElementById('modal-cancel').addEventListener('click', () => {
+    resetModal.classList.remove('open');
+  });
+
+  document.getElementById('modal-confirm').addEventListener('click', () => {
+    resetModal.classList.remove('open');
+    if (!currentUser) return;
+
+    state = createDefaultState();
+    state.muted = sfx.muted;
+    saveCurrentAccount(false);
+
+    resetBattlefieldEntities();
+    lastRenderedGold = -1;
+    renderShop();
+    updateHUD();
+    showToast(`[${currentUser}] 전투 데이터가 초기화되었습니다.`);
+  });
+
+  window.addEventListener('beforeunload', () => saveCurrentAccount(false));
+
+  // ==========================================
+  // 11. 게임 시작 부트스트랩
+  // ==========================================
+  window.onload = function () {
+    updateMuteIcon();
+    resizeCanvas();
+    renderShop();
+    renderRecentAccounts();
+
+    const accounts = getAllAccounts();
+    const sorted = Object.entries(accounts).sort((a, b) => (b[1].lastLogin || 0) - (a[1].lastLogin || 0));
+    if (sorted.length > 0) {
+      nicknameInput.value = sorted[0][0];
+      pinInput.focus();
+    } else {
+      nicknameInput.focus();
+    }
+
+    lastTime = performance.now();
+    requestAnimationFrame(gameLoop);
+  };
+})();
+</script>
+</body>
+</html>
